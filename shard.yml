@@ -1,0 +1,17 @@
+name: querious-common
+version: 0.1.0
+
+authors:
+  - Stephen Belanger
+
+description: |
+  Shared Querious domain types: errors, changelog ops, binary/join operators,
+  TableReference, ScalarValue, and FlatGroupTable built on Apache Arrow.
+
+dependencies:
+  arrow:
+    github: arrow-cr/arrow
+    branch: main
+
+crystal: '>= 1.22.0'
+license: MIT
