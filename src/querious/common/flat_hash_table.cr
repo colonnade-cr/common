@@ -17,12 +17,18 @@ module Querious
   # table.release
   # ```
   class FlatGroupTable
-    INITIAL_BUCKETS =   64
-    EMPTY_CTRL      = 0_u8
+    # Default initial power-of-two bucket capacity allocated for a new table.
+    INITIAL_BUCKETS = 64
+    # Sentinel control byte indicating an unoccupied hash bucket slot.
+    EMPTY_CTRL = 0_u8
 
+    # Arrow memory pool backing the off-GC control, bucket, and key arena buffers.
     getter pool : Arrow::MemoryPool
+    # Number of distinct groups currently stored in the table.
     getter group_count : Int32 = 0
+    # Current power-of-two number of hash buckets allocated.
     getter bucket_count : Int32
+    # Optional maximum number of distinct groups allowed before raising `CardinalityLimitError`.
     getter max_groups : Int64?
 
     @ctrl : Arrow::AlignedBuffer

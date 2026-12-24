@@ -32,66 +32,82 @@ module Querious
       new(Arrow::DataType.boolean, v)
     end
 
+    # Constructs a typed `ScalarValue` from an `Int8`.
     def self.from(v : Int8) : ScalarValue
       new(Arrow::DataType.int8, v)
     end
 
+    # Constructs a typed `ScalarValue` from an `Int16`.
     def self.from(v : Int16) : ScalarValue
       new(Arrow::DataType.int16, v)
     end
 
+    # Constructs a typed `ScalarValue` from an `Int32`.
     def self.from(v : Int32) : ScalarValue
       new(Arrow::DataType.int32, v)
     end
 
+    # Constructs a typed `ScalarValue` from an `Int64`.
     def self.from(v : Int64) : ScalarValue
       new(Arrow::DataType.int64, v)
     end
 
+    # Constructs a `Decimal128` `ScalarValue` from an unscaled `Int128`.
     def self.from(v : Int128) : ScalarValue
       new(Arrow::DataType.decimal128, v)
     end
 
+    # Constructs a typed `ScalarValue` from a `UInt8`.
     def self.from(v : UInt8) : ScalarValue
       new(Arrow::DataType.uint8, v)
     end
 
+    # Constructs a typed `ScalarValue` from a `UInt16`.
     def self.from(v : UInt16) : ScalarValue
       new(Arrow::DataType.uint16, v)
     end
 
+    # Constructs a typed `ScalarValue` from a `UInt32`.
     def self.from(v : UInt32) : ScalarValue
       new(Arrow::DataType.uint32, v)
     end
 
+    # Constructs a typed `ScalarValue` from a `UInt64`.
     def self.from(v : UInt64) : ScalarValue
       new(Arrow::DataType.uint64, v)
     end
 
+    # Constructs a typed `ScalarValue` from a `Float32`.
     def self.from(v : Float32) : ScalarValue
       new(Arrow::DataType.float32, v)
     end
 
+    # Constructs a typed `ScalarValue` from a `Float64`.
     def self.from(v : Float64) : ScalarValue
       new(Arrow::DataType.float64, v)
     end
 
+    # Constructs a `Utf8View` `ScalarValue` from a `String`.
     def self.from(v : String) : ScalarValue
       new(Arrow::DataType.utf8_view, v)
     end
 
+    # Constructs a `BinaryView` `ScalarValue` from a `Bytes` slice.
     def self.from(v : Bytes) : ScalarValue
       new(Arrow::DataType.binary_view, v)
     end
 
+    # Constructs an `Interval(MonthDayNano)` `ScalarValue` from an `Arrow::IntervalMonthDayNano`.
     def self.from(v : Arrow::IntervalMonthDayNano) : ScalarValue
       new(Arrow::DataType.interval(Arrow::IntervalUnit::MonthDayNano), v)
     end
 
+    # Constructs a SQL `NULL` `ScalarValue` from `nil`.
     def self.from(v : Nil) : ScalarValue
       null
     end
 
+    # Returns `v` unchanged when already a `ScalarValue`.
     def self.from(v : ScalarValue) : ScalarValue
       v
     end
@@ -485,6 +501,7 @@ module Querious
       Arrow::ConstantArray.new(to_array(1, pool), length)
     end
 
+    # Returns `true` if `other` has the exact same `data_type` and runtime `value`.
     def ==(other : ScalarValue) : Bool
       @data_type == other.data_type && @value == other.value
     end
