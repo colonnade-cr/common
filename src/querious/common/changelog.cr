@@ -1,29 +1,44 @@
 module Querious
   # Row-level changelog operation kind (Flink Dynamic Tables / RisingWave / DBSP Z-set style).
   #
-  # Positive values (`Insert`, `UpdateAfter`) add rows (+1 weight);
-  # negative values (`UpdateBefore`, `Delete`) retract rows (-1 weight).
+  # Positive values (`Insert`, `UpdateAfter`) add rows (`+1` weight);
+  # negative values (`UpdateBefore`, `Delete`) retract rows (`-1` weight).
+  #
+  # ```
+  # op = Querious::ChangelogOp::UpdateBefore
+  # op.tag      # => "-U"
+  # op.sign     # => -1_i8
+  # op.retract? # => true
+  # ```
   enum ChangelogOp : Int8
-    Insert       =  1_i8 # +I
-    UpdateAfter  =  2_i8 # +U
-    UpdateBefore = -2_i8 # -U
-    Delete       = -1_i8 # -D
+    # New row insertion (`+I`, weight `+1`).
+    Insert = 1_i8
+    # Post-image of an updated row (`+U`, weight `+1`).
+    UpdateAfter = 2_i8
+    # Pre-image retraction of an updated row (`-U`, weight `-1`).
+    UpdateBefore = -2_i8
+    # Row deletion retraction (`-D`, weight `-1`).
+    Delete = -1_i8
 
+    # Returns the Z-set weight sign (`1_i8` for additions, `-1_i8` for retractions).
     @[AlwaysInline]
     def sign : Int8
       value > 0_i8 ? 1_i8 : -1_i8
     end
 
+    # Returns `true` for additive operations (`Insert` or `UpdateAfter`).
     @[AlwaysInline]
     def positive? : Bool
       value > 0_i8
     end
 
+    # Returns `true` for retractive operations (`UpdateBefore` or `Delete`).
     @[AlwaysInline]
     def retract? : Bool
       value < 0_i8
     end
 
+    # Returns the canonical two-character changelog tag (`"+I"`, `"+U"`, `"-U"`, `"-D"`).
     def tag : String
       case self
       when .insert?        then "+I"

@@ -3,18 +3,31 @@ require "arrow"
 module Querious
   # Typed literal value used in logical expressions, constant folding, and
   # scalar-broadcast physical expressions.
+  #
+  # ```
+  # pool = Arrow::MemoryPool.new
+  # sv = Querious::ScalarValue.from(42_i64).cast_to(Arrow::DataType.float64)
+  # arr = sv.to_array(4, pool)
+  # arr.release
+  # ```
   struct ScalarValue
+    # Union of Crystal runtime representations stored inside a `ScalarValue`.
     alias RawValue = Nil | Bool | Int8 | Int16 | Int32 | Int64 | Int128 | UInt8 | UInt16 | UInt32 | UInt64 | Float32 | Float64 | String | Bytes | Arrow::IntervalMonthDayNano
 
+    # Number of seconds in a standard 86,400-second UTC day.
     SECS_PER_DAY = 86_400_i64
 
+    # Logical Arrow data type of this scalar.
     getter data_type : Arrow::DataType
+    # Underlying typed value, or `nil` for SQL `NULL`.
     getter value : RawValue
 
+    # Constructs a SQL `NULL` scalar typed as `data_type`.
     def self.null(data_type : Arrow::DataType = Arrow::DataType.null) : ScalarValue
       new(data_type, nil)
     end
 
+    # Constructs a typed `ScalarValue` from a `Bool`.
     def self.from(v : Bool) : ScalarValue
       new(Arrow::DataType.boolean, v)
     end
@@ -83,22 +96,27 @@ module Querious
       v
     end
 
+    # Constructs a `Date32` scalar from days since the Unix epoch (`1970-01-01`).
     def self.date32(days : Int32) : ScalarValue
       new(Arrow::DataType.date32, days)
     end
 
+    # Constructs a `Timestamp` scalar with the given time `unit` and optional timezone `tz`.
     def self.timestamp(nanos : Int64, unit : Arrow::TimeUnit = Arrow::TimeUnit::Nanosecond, tz : String? = nil) : ScalarValue
       new(Arrow::DataType.timestamp(unit, tz), nanos)
     end
 
+    # Constructs a `Duration` scalar in the specified `Arrow::TimeUnit`.
     def self.duration(value : Int64, unit : Arrow::TimeUnit = Arrow::TimeUnit::Nanosecond) : ScalarValue
       new(Arrow::DataType.duration(unit), value)
     end
 
+    # Constructs a `Decimal128(precision, scale)` scalar from its unscaled `Int128` value.
     def self.decimal128(value : Int128, precision : Int = 38, scale : Int = 0) : ScalarValue
       new(Arrow::DataType.decimal128(precision, scale), value)
     end
 
+    # Constructs an `Interval` scalar from an `Arrow::IntervalMonthDayNano`.
     def self.interval(
       value : Arrow::IntervalMonthDayNano,
       unit : Arrow::IntervalUnit = Arrow::IntervalUnit::MonthDayNano,
@@ -106,9 +124,11 @@ module Querious
       new(Arrow::DataType.interval(unit), value)
     end
 
+    # Creates a `ScalarValue` directly from an explicit `data_type` and `value`.
     def initialize(@data_type : Arrow::DataType, @value : RawValue)
     end
 
+    # Returns `true` if this scalar represents SQL `NULL`.
     def null? : Bool
       @value.nil?
     end

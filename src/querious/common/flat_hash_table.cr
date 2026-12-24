@@ -7,7 +7,15 @@ module Querious
   #
   # SwissTable-inspired 1-byte H2 control tags reject >99% of probe collisions
   # before touching the key arena, and stored `UInt64` hashes avoid re-hashing
-  # during table growth. Zero Boehm GC objects per key!
+  # during table growth. Zero Boehm GC objects per key.
+  #
+  # ```
+  # pool = Arrow::MemoryPool.new
+  # table = Querious::FlatGroupTable.new(pool: pool, max_groups: 10_000_i64)
+  # key = "us-east".to_slice
+  # gid, inserted = table.find_or_insert(key.to_unsafe, key.size, 0x9e37_79b9_7f4a_7c15_u64)
+  # table.release
+  # ```
   class FlatGroupTable
     INITIAL_BUCKETS =   64
     EMPTY_CTRL      = 0_u8
@@ -25,6 +33,8 @@ module Querious
     @key_hashes : Arrow::BufferBuilder  # UInt64[group_count]
     @grow_at : Int32
 
+    # Allocates a new `FlatGroupTable` backed by `pool` with an optional
+    # `max_groups` cardinality limit (raises `CardinalityLimitError` when exceeded).
     def initialize(
       initial_buckets : Int32 = INITIAL_BUCKETS,
       @pool : Arrow::MemoryPool = Arrow::MemoryPool.default,
@@ -70,6 +80,7 @@ module Querious
       @key_hashes = key_hashes.not_nil!
     end
 
+    # Returns `true` if no groups have been inserted yet.
     def empty? : Bool
       @group_count == 0
     end
@@ -306,6 +317,7 @@ module Querious
       )
     end
 
+    # Releases all off-GC buffers owned by this table back to `#pool`.
     def release : Nil
       @ctrl.release
       @buckets.release
