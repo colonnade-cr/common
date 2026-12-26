@@ -314,6 +314,9 @@ module Querious
 
     # Decodes all `0...group_count` unique keys into typed `Arrow::ColumnArray`s.
     def decode_keys(key_types : Array(Arrow::DataType), pool : Arrow::MemoryPool = @pool) : Array(Arrow::ColumnArray)
+      starts = @key_offsets.byte_length
+      # Decoding also needs the end of the last key.
+      @key_offsets.append_value(@key_arena.byte_length.to_u64)
       Arrow::RowEncoder.decode(
         @key_arena.data_ptr,
         @key_offsets.data_ptr.as(Pointer(UInt64)),
@@ -321,6 +324,8 @@ module Querious
         key_types,
         pool
       )
+    ensure
+      starts.try { |length| @key_offsets.truncate(length) }
     end
 
     # Releases all off-GC buffers owned by this table back to `#pool`.
