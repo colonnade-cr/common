@@ -1,9 +1,9 @@
-module Querious
+module Colonnade
   # Structured identifier for a table/source: `table`, `schema.table`, or
   # `catalog.schema.table`.
   #
   # ```
-  # ref = Querious::TableReference.parse("warehouse.analytics.events")
+  # ref = Colonnade::TableReference.parse("warehouse.analytics.events")
   # ref.catalog # => "warehouse"
   # ref.schema  # => "analytics"
   # ref.table   # => "events"

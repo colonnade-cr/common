@@ -1,7 +1,7 @@
 require "arrow"
 require "../errors"
 
-module Querious
+module Colonnade
   # Off-GC open-addressed hash table mapping canonical encoded byte keys to
   # dense integer group IDs (`0...group_count`).
   #
@@ -11,7 +11,7 @@ module Querious
   #
   # ```
   # pool = Arrow::MemoryPool.new
-  # table = Querious::FlatGroupTable.new(pool: pool, max_groups: 10_000_i64)
+  # table = Colonnade::FlatGroupTable.new(pool: pool, max_groups: 10_000_i64)
   # key = "us-east".to_slice
   # gid, inserted = table.find_or_insert(key.to_unsafe, key.size, 0x9e37_79b9_7f4a_7c15_u64)
   # table.release
