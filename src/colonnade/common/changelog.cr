@@ -1,11 +1,11 @@
-module Querious
+module Colonnade
   # Row-level changelog operation kind (Flink Dynamic Tables / RisingWave / DBSP Z-set style).
   #
   # Positive values (`Insert`, `UpdateAfter`) add rows (`+1` weight);
   # negative values (`UpdateBefore`, `Delete`) retract rows (`-1` weight).
   #
   # ```
-  # op = Querious::ChangelogOp::UpdateBefore
+  # op = Colonnade::ChangelogOp::UpdateBefore
   # op.tag      # => "-U"
   # op.sign     # => -1_i8
   # op.retract? # => true

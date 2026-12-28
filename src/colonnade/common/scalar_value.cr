@@ -1,12 +1,12 @@
 require "arrow"
 
-module Querious
+module Colonnade
   # Typed literal value used in logical expressions, constant folding, and
   # scalar-broadcast physical expressions.
   #
   # ```
   # pool = Arrow::MemoryPool.new
-  # sv = Querious::ScalarValue.from(42_i64).cast_to(Arrow::DataType.float64)
+  # sv = Colonnade::ScalarValue.from(42_i64).cast_to(Arrow::DataType.float64)
   # arr = sv.to_array(4, pool)
   # arr.release
   # ```

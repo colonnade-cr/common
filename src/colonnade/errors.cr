@@ -1,17 +1,17 @@
 require "arrow"
 
-# Shared Querious domain types, error hierarchy, streaming changelog enums,
+# Shared Colonnade domain types, error hierarchy, streaming changelog enums,
 # typed scalar literals, and off-GC hash tables built on Apache Arrow.
 #
 # ```
-# require "querious-common"
+# require "colonnade-common"
 #
-# ref = Querious::TableReference.parse("warehouse.public.events")
-# scalar = Querious::ScalarValue.from(42_i64).cast_to(Arrow::DataType.float64)
+# ref = Colonnade::TableReference.parse("warehouse.public.events")
+# scalar = Colonnade::ScalarValue.from(42_i64).cast_to(Arrow::DataType.float64)
 # puts "#{ref}: #{scalar}"
 # ```
-module Querious
-  # Base exception class for Querious query planning, execution, and storage errors.
+module Colonnade
+  # Base exception class for Colonnade query planning, execution, and storage errors.
   class Error < Exception
   end
 

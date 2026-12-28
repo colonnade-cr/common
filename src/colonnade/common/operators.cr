@@ -1,9 +1,9 @@
-module Querious
+module Colonnade
   # Core binary arithmetic, comparison, and boolean operators shared across
   # logical expressions, physical expressions, and predicate pushdown.
   #
   # ```
-  # op = Querious::BinaryOp::Gte
+  # op = Colonnade::BinaryOp::Gte
   # op.comparison? # => true
   # op.symbol      # => ">="
   # ```
