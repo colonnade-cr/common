@@ -86,6 +86,22 @@ module QueryFlow
       @key_hashes = key_hashes.not_nil!
     end
 
+    # Opens a scoped `FlatGroupTable`, yields it to the block, and deterministically
+    # releases its off-GC buffers back to `pool` when the block exits.
+    def self.open(
+      initial_buckets : Int32 = INITIAL_BUCKETS,
+      pool : Arrow::MemoryPool = Arrow::MemoryPool.default,
+      max_groups : Int64? = nil,
+      & : FlatGroupTable -> U
+    ) : U forall U
+      table = new(initial_buckets: initial_buckets, pool: pool, max_groups: max_groups)
+      begin
+        yield table
+      ensure
+        table.release
+      end
+    end
+
     # Returns `true` if no groups have been inserted yet.
     def empty? : Bool
       @group_count == 0
