@@ -1,52 +1,52 @@
 require "./spec_helper"
 
-describe "Colonnade Common Domain Types" do
-  it "aliases shared Arrow error classes and provides Colonnade::Error & CardinalityLimitError" do
-    Colonnade::MemoryLimitError.should eq(Arrow::MemoryLimitError)
-    Colonnade::TypeError.should eq(Arrow::TypeError)
-    Colonnade::SchemaError.should eq(Arrow::SchemaError)
-    Colonnade::CastError.should eq(Arrow::CastError)
-    Colonnade::ArithmeticError.should eq(Arrow::ArithmeticError)
-    Colonnade::IndexOutOfBoundsError.should eq(Arrow::IndexOutOfBoundsError)
-    Colonnade::UnsupportedError.should eq(Arrow::UnsupportedError)
+describe "QueryFlow Common Domain Types" do
+  it "aliases shared Arrow error classes and provides QueryFlow::Error & CardinalityLimitError" do
+    QueryFlow::MemoryLimitError.should eq(Arrow::MemoryLimitError)
+    QueryFlow::TypeError.should eq(Arrow::TypeError)
+    QueryFlow::SchemaError.should eq(Arrow::SchemaError)
+    QueryFlow::CastError.should eq(Arrow::CastError)
+    QueryFlow::ArithmeticError.should eq(Arrow::ArithmeticError)
+    QueryFlow::IndexOutOfBoundsError.should eq(Arrow::IndexOutOfBoundsError)
+    QueryFlow::UnsupportedError.should eq(Arrow::UnsupportedError)
 
-    err = Colonnade::CardinalityLimitError.new(1001_i64, 1000_i64)
-    err.should be_a(Colonnade::Error)
+    err = QueryFlow::CardinalityLimitError.new(1001_i64, 1000_i64)
+    err.should be_a(QueryFlow::Error)
     err.group_count.should eq(1001_i64)
     err.max_groups.should eq(1000_i64)
   end
 
   it "supports ChangelogOp, BinaryOp, JoinType, and TableReference" do
-    Colonnade::ChangelogOp::Insert.positive?.should be_true
-    Colonnade::ChangelogOp::Insert.tag.should eq("+I")
-    Colonnade::ChangelogOp::Delete.retract?.should be_true
-    Colonnade::ChangelogOp::Delete.sign.should eq(-1_i8)
+    QueryFlow::ChangelogOp::Insert.positive?.should be_true
+    QueryFlow::ChangelogOp::Insert.tag.should eq("+I")
+    QueryFlow::ChangelogOp::Delete.retract?.should be_true
+    QueryFlow::ChangelogOp::Delete.sign.should eq(-1_i8)
 
-    Colonnade::BinaryOp::Add.arithmetic?.should be_true
-    Colonnade::BinaryOp::Eq.comparison?.should be_true
-    Colonnade::BinaryOp::And.logical?.should be_true
-    Colonnade::BinaryOp::Gte.symbol.should eq(">=")
+    QueryFlow::BinaryOp::Add.arithmetic?.should be_true
+    QueryFlow::BinaryOp::Eq.comparison?.should be_true
+    QueryFlow::BinaryOp::And.logical?.should be_true
+    QueryFlow::BinaryOp::Gte.symbol.should eq(">=")
 
-    t1 = Colonnade::TableReference.parse("orders")
+    t1 = QueryFlow::TableReference.parse("orders")
     t1.to_s.should eq("orders")
-    t2 = Colonnade::TableReference.parse("public.orders")
+    t2 = QueryFlow::TableReference.parse("public.orders")
     t2.schema.should eq("public")
     t2.table.should eq("orders")
-    t3 = Colonnade::TableReference.parse("prod.public.orders")
+    t3 = QueryFlow::TableReference.parse("prod.public.orders")
     t3.catalog.should eq("prod")
     t3.to_s.should eq("prod.public.orders")
   end
 end
 
-describe Colonnade::ScalarValue do
+describe QueryFlow::ScalarValue do
   it "supports Bytes, Int128, IntervalMonthDayNano and null to_array for ALL TypeKinds" do
     with_checked_pool do |pool|
-      sv_bin = Colonnade::ScalarValue.from(Bytes[1, 2, 3])
+      sv_bin = QueryFlow::ScalarValue.from(Bytes[1, 2, 3])
       a_bin = sv_bin.to_array(3, pool).as(Arrow::BinaryViewArray)
       a_bin.to_a.should eq([Bytes[1, 2, 3], Bytes[1, 2, 3], Bytes[1, 2, 3]])
       a_bin.release
 
-      sv_dec = Colonnade::ScalarValue.decimal128(12345_i128, 10, 2)
+      sv_dec = QueryFlow::ScalarValue.decimal128(12345_i128, 10, 2)
       sv_dec.to_s.should eq("123.45")
       a_dec = sv_dec.to_array(2, pool).as(Arrow::Decimal128Array)
       a_dec.to_a.should eq([12345_i128, 12345_i128])
@@ -54,7 +54,7 @@ describe Colonnade::ScalarValue do
       a_dec.release
 
       iv = Arrow::IntervalMonthDayNano.new(1, 2, 3_i64)
-      sv_iv = Colonnade::ScalarValue.from(iv)
+      sv_iv = QueryFlow::ScalarValue.from(iv)
       a_iv = sv_iv.to_array(2, pool).as(Arrow::IntervalArray)
       a_iv.to_a.should eq([iv, iv])
       a_iv.release
@@ -89,13 +89,13 @@ describe Colonnade::ScalarValue do
       ]
 
       all_types.each do |dt|
-        arr = Colonnade::ScalarValue.null(dt).to_array(4, pool)
+        arr = QueryFlow::ScalarValue.null(dt).to_array(4, pool)
         arr.data_type.should eq(dt)
         arr.length.should eq(4)
         arr.null_count.should eq(4)
         arr.release
 
-        empty_arr = Colonnade::ScalarValue.null(dt).to_array(0, pool)
+        empty_arr = QueryFlow::ScalarValue.null(dt).to_array(0, pool)
         empty_arr.length.should eq(0)
         empty_arr.release
       end
@@ -103,7 +103,7 @@ describe Colonnade::ScalarValue do
   end
 
   it "rescales Timestamp units and converts Date32 <-> Timestamp in cast_to" do
-    ts_s = Colonnade::ScalarValue.timestamp(1_700_000_000_i64, Arrow::TimeUnit::Second)
+    ts_s = QueryFlow::ScalarValue.timestamp(1_700_000_000_i64, Arrow::TimeUnit::Second)
     ts_ms = ts_s.cast_to(Arrow::DataType.timestamp(Arrow::TimeUnit::Millisecond))
     ts_ms.value.should eq(1_700_000_000_000_i64)
 
@@ -116,7 +116,7 @@ describe Colonnade::ScalarValue do
     back_s = ts_ns.cast_to(Arrow::DataType.timestamp(Arrow::TimeUnit::Second))
     back_s.value.should eq(1_700_000_000_i64)
 
-    d = Colonnade::ScalarValue.date32(10_i32)
+    d = QueryFlow::ScalarValue.date32(10_i32)
     d_ts_s = d.cast_to(Arrow::DataType.timestamp(Arrow::TimeUnit::Second))
     d_ts_s.value.should eq(864_000_i64)
     d_ts_ms = d.cast_to(Arrow::DataType.timestamp(Arrow::TimeUnit::Millisecond))
@@ -125,28 +125,28 @@ describe Colonnade::ScalarValue do
     back_d = d_ts_ms.cast_to(Arrow::DataType.date32)
     back_d.value.should eq(10_i32)
 
-    neg_ts = Colonnade::ScalarValue.timestamp(-1_i64, Arrow::TimeUnit::Millisecond)
+    neg_ts = QueryFlow::ScalarValue.timestamp(-1_i64, Arrow::TimeUnit::Millisecond)
     neg_ts.cast_to(Arrow::DataType.date32).value.should eq(-1_i32)
   end
 end
 
-describe Colonnade::FlatGroupTable do
+describe QueryFlow::FlatGroupTable do
   it "enforces max_groups raising CardinalityLimitError cleanly without leaks" do
     with_checked_pool do |pool|
       expect_raises(ArgumentError) do
-        Colonnade::FlatGroupTable.new(16, pool: pool, max_groups: -1_i64)
+        QueryFlow::FlatGroupTable.new(16, pool: pool, max_groups: -1_i64)
       end
 
-      zero_tbl = Colonnade::FlatGroupTable.new(16, pool: pool, max_groups: 0_i64)
+      zero_tbl = QueryFlow::FlatGroupTable.new(16, pool: pool, max_groups: 0_i64)
       k0 = "first".to_slice
       h0 = Arrow::RowEncoder.hash_bytes(k0.to_unsafe, k0.size)
-      expect_raises(Colonnade::CardinalityLimitError) do
+      expect_raises(QueryFlow::CardinalityLimitError) do
         zero_tbl.find_or_insert(k0.to_unsafe, k0.size, h0)
       end
       zero_tbl.group_count.should eq(0)
       zero_tbl.release
 
-      tbl = Colonnade::FlatGroupTable.new(16, pool: pool, max_groups: 3_i64)
+      tbl = QueryFlow::FlatGroupTable.new(16, pool: pool, max_groups: 3_i64)
       tbl.max_groups.should eq(3_i64)
 
       c_str = Arrow::Utf8ViewArray.from_values(["k1", "k2", "k3", "k2", "k4"], pool: pool)
@@ -172,7 +172,7 @@ describe Colonnade::FlatGroupTable do
       p4 = enc.row_ptr(4)
       l4 = enc.row_len(4)
       h4 = Arrow::RowEncoder.hash_bytes(p4, l4)
-      err = expect_raises(Colonnade::CardinalityLimitError) do
+      err = expect_raises(QueryFlow::CardinalityLimitError) do
         tbl.find_or_insert(p4, l4, h4)
       end
       err.group_count.should eq(4_i64)
@@ -194,7 +194,7 @@ describe Colonnade::FlatGroupTable do
       samples = (0..40).map { |len| "a" * len } + ["GET /api/v1/users", "POST /api/v1/orders", "00000000000000000000000000017700"]
       col = Arrow::Utf8ViewArray.from_values(samples, pool: pool)
       enc = Arrow::RowEncoder.encode([col] of Arrow::ColumnArray, samples.size, pool)
-      tbl = Colonnade::FlatGroupTable.new(16, pool: pool)
+      tbl = QueryFlow::FlatGroupTable.new(16, pool: pool)
       begin
         samples.each_with_index do |s, i|
           expected_h = Arrow::RowEncoder.hash_bytes(enc.row_ptr(i), enc.row_len(i))
@@ -229,9 +229,9 @@ describe Colonnade::FlatGroupTable do
     [64_i64, 128_i64, 256_i64, 512_i64, 768_i64, 1024_i64].each do |lim|
       with_checked_pool(limit_bytes: lim) do |pool|
         begin
-          tbl = Colonnade::FlatGroupTable.new(64, pool: pool)
+          tbl = QueryFlow::FlatGroupTable.new(64, pool: pool)
           tbl.release
-        rescue Colonnade::MemoryLimitError
+        rescue QueryFlow::MemoryLimitError
           pool.used_bytes.should eq(0_i64)
           pool.live_allocations.should eq(0_i64)
         end
@@ -240,9 +240,9 @@ describe Colonnade::FlatGroupTable do
 
     tight_pool = Arrow::MemoryPool.new(limit_bytes: 768_i64)
     begin
-      tbl = Colonnade::FlatGroupTable.new(16, pool: tight_pool)
+      tbl = QueryFlow::FlatGroupTable.new(16, pool: tight_pool)
       begin
-        expect_raises(Colonnade::MemoryLimitError) do
+        expect_raises(QueryFlow::MemoryLimitError) do
           20.times do |i|
             k = "k#{i}".to_slice
             h = Arrow::RowEncoder.hash_bytes(k.to_unsafe, k.size)

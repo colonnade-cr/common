@@ -1,17 +1,17 @@
 require "arrow"
 
-# Shared Colonnade domain types, error hierarchy, streaming changelog enums,
+# Shared QueryFlow domain types, error hierarchy, streaming changelog enums,
 # typed scalar literals, and off-GC hash tables built on Apache Arrow.
 #
 # ```
-# require "colonnade-common"
+# require "queryflow-common"
 #
-# ref = Colonnade::TableReference.parse("warehouse.public.events")
-# scalar = Colonnade::ScalarValue.from(42_i64).cast_to(Arrow::DataType.float64)
+# ref = QueryFlow::TableReference.parse("warehouse.public.events")
+# scalar = QueryFlow::ScalarValue.from(42_i64).cast_to(Arrow::DataType.float64)
 # puts "#{ref}: #{scalar}"
 # ```
-module Colonnade
-  # Base exception class for Colonnade query planning, execution, and storage errors.
+module QueryFlow
+  # Base exception class for QueryFlow query planning, execution, and storage errors.
   class Error < Exception
   end
 

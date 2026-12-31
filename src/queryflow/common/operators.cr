@@ -1,9 +1,9 @@
-module Colonnade
+module QueryFlow
   # Core binary arithmetic, comparison, and boolean operators shared across
   # logical expressions, physical expressions, and predicate pushdown.
   #
   # ```
-  # op = Colonnade::BinaryOp::Gte
+  # op = QueryFlow::BinaryOp::Gte
   # op.comparison? # => true
   # op.symbol      # => ">="
   # ```
