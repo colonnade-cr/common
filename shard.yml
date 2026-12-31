@@ -1,11 +1,11 @@
-name: colonnade-common
+name: queryflow-common
 version: 0.1.0
 
 authors:
   - Stephen Belanger
 
 description: |
-  Shared Colonnade domain types: errors, changelog ops, binary/join operators,
+  Shared QueryFlow domain types: errors, changelog ops, binary/join operators,
   TableReference, ScalarValue, and FlatGroupTable built on Apache Arrow.
 
 dependencies:

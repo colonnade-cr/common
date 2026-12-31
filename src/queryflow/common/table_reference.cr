@@ -1,9 +1,9 @@
-module Colonnade
+module QueryFlow
   # Structured identifier for a table/source: `table`, `schema.table`, or
   # `catalog.schema.table`.
   #
   # ```
-  # ref = Colonnade::TableReference.parse("warehouse.analytics.events")
+  # ref = QueryFlow::TableReference.parse("warehouse.analytics.events")
   # ref.catalog # => "warehouse"
   # ref.schema  # => "analytics"
   # ref.table   # => "events"
